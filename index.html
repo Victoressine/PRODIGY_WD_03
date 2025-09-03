@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tic-Tac-Toe Web App</title>
+
+  <!-- An SVG favicon with 🎮 emoji -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>">
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+  body {
+    background-image: url('Images/checker00.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  </style>
+</head>
+<body class="bg-gray-900/70 text-gray-100 flex items-center justify-center min-h-screen p-4">
+
+  <main class="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Game Area -->
+    <section class="bg-gray-900 rounded-2xl shadow-lg p-4 sm:p-6">
+      <header class="flex flex-wrap gap-3 justify-between items-center mb-4">
+        <h1 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+          🎮 Tic-Tac-Toe
+          <span class="px-2 py-1 sm:px-3 sm:py-1 text-xs rounded-full bg-gray-700 text-gray-400">Game</span>
+        </h1>
+        <div class="flex flex-wrap gap-2">
+          <!-- Mode Select -->
+          <select id="modeSelect" class="bg-gray-700 px-2 sm:px-3 py-2 rounded-lg text-sm">
+            <option value="pvp">Player vs Player</option>
+            <option value="ai">Player vs AI</option>
+          </select>
+          <!-- AI Difficulty -->
+          <select id="aiSelect" class="bg-gray-700 px-2 sm:px-3 py-2 rounded-lg text-sm">
+            <option value="easy">AI: Easy</option>
+            <option value="medium">AI: Medium</option>
+            <option value="hard" selected>AI: Hard</option>
+          </select>
+          <!-- Buttons -->
+          <button id="newRoundBtn" class="px-2 sm:px-3 py-2 bg-green-600 rounded-lg text-sm hover:bg-green-500">New Round</button>
+          <button id="resetBtn" class="px-2 sm:px-3 py-2 bg-red-600 rounded-lg text-sm hover:bg-red-500">Reset All</button>
+        </div>
+      </header>
+
+      <!-- Player name inputs -->
+      <div class="flex gap-3 mb-4">
+        <input id="playerXName" type="text" placeholder="Player X Name" class="px-2 py-1 bg-gray-700 rounded-lg text-sm flex-1" />
+        <input id="playerOName" type="text" placeholder="Player O Name" class="px-2 py-1 bg-gray-700 rounded-lg text-sm flex-1" />
+      </div>
+
+      <div class="flex flex-col items-center">
+        <!-- Board -->
+        <div id="board" class="grid grid-cols-3 gap-2 w-full max-w-xs sm:max-w-sm aspect-square"></div>
+        <p id="status" class="mt-4 text-gray-400 font-semibold text-sm sm:text-base">Player X’s turn</p>
+      </div>
+    </section>
+
+    <!-- Sidebar -->
+    <aside class="bg-gray-900 rounded-2xl shadow-lg p-4 sm:p-6 flex flex-col gap-6">
+      <div>
+        <h2 class="text-base sm:text-lg font-semibold mb-2">Scoreboard</h2>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-gray-700 rounded-xl p-3 sm:p-4 text-center">
+            <p class="text-xs uppercase text-gray-400">X Wins</p>
+            <p id="xWins" class="text-xl sm:text-2xl font-bold text-sky-400">0</p>
+          </div>
+          <div class="bg-gray-700 rounded-xl p-3 sm:p-4 text-center">
+            <p class="text-xs uppercase text-gray-400">Draws</p>
+            <p id="draws" class="text-xl sm:text-2xl font-bold text-gray-200">0</p>
+          </div>
+          <div class="bg-gray-700 rounded-xl p-3 sm:p-4 text-center">
+            <p class="text-xs uppercase text-gray-400">O Wins</p>
+            <p id="oWins" class="text-xl sm:text-2xl font-bold text-red-400">0</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-base sm:text-lg font-semibold mb-2">How it works</h2>
+        <ul class="list-disc list-inside text-xs sm:text-sm text-gray-400 space-y-1">
+          <li>Choose <b>PvP</b> or <b>AI mode</b></li>
+          <li>Select AI difficulty</li>
+          <li>Use <b>New Round</b> or <b>Reset All</b></li>
+        </ul>
+      </div>
+
+      <button id="swapBtn" class="px-2 sm:px-3 py-2 bg-blue-600 rounded-lg text-sm hover:bg-blue-500 self-end">Swap Starting Player</button>
+    </aside>
+  </main>
+
+  <!-- Sticky Footer -->
+    <footer class="fixed bottom-0 left-0 w-full text-center p-4 bg-gray-900/80 text-gray-400 text-sm">
+      <p>© 2025 Tic-Tac-Toe Web App | Built By Victor👨🏾‍💻</p>
+    </footer>
+
+  <!-- JavaScript Section -->
+  <script>
+    const boardEl = document.getElementById('board');
+    const statusEl = document.getElementById('status');
+    const xWinsEl = document.getElementById('xWins');
+    const oWinsEl = document.getElementById('oWins');
+    const drawsEl = document.getElementById('draws');
+    const modeSelect = document.getElementById('modeSelect');
+    const aiSelect = document.getElementById('aiSelect');
+    const newRoundBtn = document.getElementById('newRoundBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const swapBtn = document.getElementById('swapBtn');
+    const playerXNameInput = document.getElementById('playerXName');
+    const playerONameInput = document.getElementById('playerOName');
+
+    // Winning combos
+    const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    
+    // Initial game state
+    const state = { 
+      board: Array(9).fill(null), 
+      turn:'X', 
+      lock:false, 
+      mode:'pvp', 
+      aiLevel:'hard', 
+      scores:{X:0,O:0,D:0}, 
+      starter:'X' 
+    };
+
+    // Create cells
+    const cells = [];
+    for(let i=0;i<9;i++){
+      const btn=document.createElement('button');
+      btn.className = "bg-transparent border-2 border-gray-500 hover:bg-gray-600/30 rounded-xl flex items-center justify-center text-xl sm:text-2xl font-bold w-full aspect-square focus:outline-none";
+      btn.dataset.index=i;
+      btn.onclick=()=>move(i);
+      boardEl.appendChild(btn); 
+      cells.push(btn);
+    }
+
+    function getPlayerName(symbol) {
+      return symbol === 'X'
+        ? (playerXNameInput.value.trim() || 'Player X')
+        : (playerONameInput.value.trim() || 'Player O');
+    }
+
+    function updateUI(){
+      cells.forEach((c,i)=>{ c.textContent=state.board[i]||''; });
+      xWinsEl.textContent=state.scores.X; 
+      oWinsEl.textContent=state.scores.O; 
+      drawsEl.textContent=state.scores.D;
+    }
+
+    function setStatus(msg){ statusEl.textContent=msg; }
+
+    function evaluate(b){
+      for(const [a,b2,c] of WINS) 
+        if(b[a]&&b[a]==b[b2]&&b[a]==b[c]) return {winner:b[a]};
+      if(b.every(Boolean)) return {winner:null}; 
+      return null;
+    }
+
+    function move(i){
+      if(state.lock||state.board[i]) return;
+      state.board[i]=state.turn; 
+      state.turn=state.turn==='X'?'O':'X';
+      checkState();
+    }
+
+    function checkState(){
+      const res=evaluate(state.board);
+      if(res){ 
+        state.lock=true;
+        if(res.winner){ 
+          state.scores[res.winner]++; 
+          setStatus(`${getPlayerName(res.winner)} wins!`);
+        }
+        else{
+          state.scores.D++; 
+          setStatus("It's a draw.");
+        }
+      } else setStatus(`${getPlayerName(state.turn)}'s turn`);
+      updateUI();
+
+      if(state.mode==='ai'&&state.turn==='O'&&!state.lock) setTimeout(aiMove,300);
+    }
+
+    function aiMove(){
+      const empty=state.board.map((v,i)=>v?null:i).filter(v=>v!==null);
+      const choice=empty[Math.floor(Math.random()*empty.length)];
+      state.board[choice]='O'; 
+      state.turn='X'; 
+      checkState();
+    }
+
+    function newRound(){
+      state.board=Array(9).fill(null); 
+      state.lock=false; 
+      state.turn=state.starter;
+      setStatus(`${getPlayerName(state.turn)}'s turn`); 
+      updateUI();
+      if(state.mode==='ai'&&state.turn==='O') setTimeout(aiMove,300);
+    }
+
+    function resetAll(){ 
+      state.scores={X:0,O:0,D:0}; 
+      state.starter='X'; 
+      state.turn='X'; 
+      newRound(); 
+    }
+
+    newRoundBtn.onclick=newRound; 
+    resetBtn.onclick=resetAll;
+    swapBtn.onclick=()=>{ state.starter=state.starter==='X'?'O':'X'; newRound(); };
+    modeSelect.onchange=e=>{ state.mode=e.target.value; aiSelect.disabled=(state.mode!=='ai'); newRound(); };
+    aiSelect.onchange=e=>{ state.aiLevel=e.target.value; newRound(); };
+
+    newRound();
+  </script>
+</body>
+</html>
